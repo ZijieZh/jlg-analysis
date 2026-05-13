@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>金领冠官旗 - 老店分系列分析报告 v2</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+<style>
+:root {
+  --gold: #C8953C;
+  --gold-light: #E8C87A;
+  --gold-dark: #8B6914;
+  --blue: #1E3A5F;
+  --blue-light: #3D6A9A;
+  --red: #C0392B;
+  --green: #27AE60;
+  --orange: #E67E22;
+  --gray: #7F8C8D;
+  --gray-light: #ECF0F1;
+  --text: #2C3E50;
+  --bg: #FAFBFC;
+  --card-bg: #FFFFFF;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  --shadow-hover: 0 8px 24px rgba(0,0,0,0.12);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+/* Header */
+header {
+  background: linear-gradient(135deg, var(--blue) 0%, var(--blue-light) 100%);
+  color: white;
+  padding: 48px 0 64px;
+  position: relative;
+  overflow: hidden;
+}
+header::before {
+  content: '';
+  position: absolute;
+  top: -50%; right: -10%;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(200,149,60,0.15) 0%, transparent 70%);
+  border-radius: 50%;
+}
+header h1 {
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  margin-bottom: 8px;
+}
+header .subtitle {
+  font-size: 16px;
+  opacity: 0.85;
+  font-weight: 300;
+}
+header .badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  margin-top: 16px;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+/* Section */
+section { margin: 40px 0; }
+.section-header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.section-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--blue);
+  padding-left: 16px;
+  border-left: 4px solid var(--gold);
+}
+.section-desc {
+  font-size: 14px;
+  color: var(--gray);
+  margin-bottom: 20px;
+}
+.metric-def {
+  font-size: 12px;
+  color: var(--gray);
+  background: var(--gray-light);
+  padding: 8px 14px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  line-height: 1.8;
+}
+.metric-def strong { color: var(--blue); }
+
+/* Cards */
+.card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+  transition: box-shadow 0.3s;
+}
+.card:hover { box-shadow: var(--shadow-hover); }
+
+/* KPI Bar */
+.kpi-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 32px;
+}
+.kpi-item {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.kpi-item::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 4px;
+  background: var(--gold);
+}
+.kpi-item.warning::after { background: var(--red); }
+.kpi-item.success::after { background: var(--green); }
+.kpi-value {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--blue);
+  margin: 8px 0;
+}
+.kpi-item.warning .kpi-value { color: var(--red); }
+.kpi-item.success .kpi-value { color: var(--green); }
+.kpi-label {
+  font-size: 13px;
+  color: var(--gray);
+}
+.kpi-change {
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+/* Table */
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+th {
+  background: linear-gradient(180deg, #F8F9FA 0%, #ECF0F1 100%);
+  padding: 12px 10px;
+  text-align: center;
+  font-weight: 600;
+  color: var(--blue);
+  border-bottom: 2px solid var(--gold-light);
+  white-space: nowrap;
+}
+td {
+  padding: 10px;
+  text-align: center;
+  border-bottom: 1px solid var(--gray-light);
+}
+tr:hover td { background: #F8F9FA; }
+tr.highlight td { background: #FFF8E7; font-weight: 600; }
+tr.danger td { background: #FDEAEA; }
+tr.overall td { background: #E8F4FD; font-weight: 700; border-top: 2px solid var(--blue); }
+.td-left { text-align: left; }
+.td-num { font-family: 'SF Mono', 'Consolas', monospace; font-weight: 600; }
+.rate-high { color: var(--green); font-weight: 700; }
+.rate-low { color: var(--red); font-weight: 700; }
+.rate-mid { color: var(--orange); font-weight: 600; }
+
+/* Chart Grid */
+.chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+.chart-card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+.chart-card.full { grid-column: 1 / -1; }
+.chart-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--blue);
+  margin-bottom: 12px;
+}
+
+/* Matrix */
+.matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+.matrix-card {
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+.matrix-card.star { background: linear-gradient(135deg, #E8F8F5 0%, #D5F5E3 100%); border-left: 4px solid var(--green); }
+.matrix-card.problem { background: linear-gradient(135deg, #FDEAEA 0%, #FADBD8 100%); border-left: 4px solid var(--red); }
+.matrix-card.potential { background: linear-gradient(135deg, #FEF9E7 0%, #FCF3CF 100%); border-left: 4px solid var(--gold); }
+.matrix-card.edge { background: linear-gradient(135deg, #F4F6F7 0%, #ECF0F1 100%); border-left: 4px solid var(--gray); }
+.matrix-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+.matrix-card.star .matrix-title { color: var(--green); }
+.matrix-card.problem .matrix-title { color: var(--red); }
+.matrix-card.potential .matrix-title { color: var(--gold-dark); }
+.matrix-card.edge .matrix-title { color: var(--gray); }
+.matrix-item {
+  display: inline-block;
+  padding: 4px 12px;
+  margin: 4px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.matrix-card.star .matrix-item { background: var(--green); color: white; }
+.matrix-card.problem .matrix-item { background: var(--red); color: white; }
+.matrix-card.potential .matrix-item { background: var(--gold); color: white; }
+.matrix-card.edge .matrix-item { background: var(--gray); color: white; }
+
+/* Senna Special */
+.senna-box {
+  background: linear-gradient(135deg, #FDEAEA 0%, #FADBD8 100%);
+  border-radius: 12px;
+  padding: 24px;
+  border-left: 4px solid var(--red);
+}
+.senna-box h3 { color: var(--red); font-size: 18px; margin-bottom: 12px; }
+.senna-alert {
+  background: var(--red);
+  color: white;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin: 16px 0;
+  font-weight: 600;
+}
+
+/* Strategy Table */
+.strategy-table th { text-align: left; padding-left: 16px; }
+.strategy-table td { text-align: left; padding-left: 16px; }
+.strategy-table .role-tag {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: white;
+}
+.role-flow { background: var(--blue); }
+.role-profit { background: var(--green); }
+.role-stable { background: var(--gold); }
+.role-watch { background: var(--orange); }
+.role-cut { background: var(--gray); }
+
+/* Action Cards */
+.action-list {
+  display: grid;
+  grid-template-columns: repeat(1, 1fr);
+  gap: 12px;
+}
+.action-card {
+  display: grid;
+  grid-template-columns: 60px 120px 1fr 2fr;
+  gap: 16px;
+  align-items: center;
+  background: var(--card-bg);
+  border-radius: 10px;
+  padding: 16px 20px;
+  box-shadow: var(--shadow);
+  border-left: 4px solid;
+}
+.action-card.p0 { border-left-color: var(--red); }
+.action-card.p1 { border-left-color: var(--gold); }
+.action-card.p2 { border-left-color: var(--gray); }
+.action-priority {
+  font-size: 20px;
+  font-weight: 800;
+  text-align: center;
+}
+.action-card.p0 .action-priority { color: var(--red); }
+.action-card.p1 .action-priority { color: var(--gold); }
+.action-card.p2 .action-priority { color: var(--gray); }
+.action-store { font-weight: 700; font-size: 14px; }
+.action-problem { font-size: 13px; color: var(--gray); }
+.action-suggest { font-size: 13px; color: var(--text); line-height: 1.5; }
+
+/* Footer */
+footer {
+  background: var(--blue);
+  color: white;
+  text-align: center;
+  padding: 32px;
+  margin-top: 48px;
+  font-size: 13px;
+  opacity: 0.8;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .kpi-bar { grid-template-columns: repeat(2, 1fr); }
+  .chart-grid { grid-template-columns: 1fr; }
+  .matrix-grid { grid-template-columns: 1fr; }
+  .action-card { grid-template-columns: 1fr; gap: 8px; }
+  header h1 { font-size: 24px; }
+  .section-header { flex-direction: column; gap: 4px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1>金领冠官旗 - 老店分系列分析</h1>
+    <p class="subtitle">小转正投入效率平衡报告 | 2026年4月 + 近7天（5.4-5.10）进度数据</p>
+    <span class="badge">投入效率权重：效率60% + 体量40%</span>
+  </div>
+</header>
+
+<div class="container">
+
+<!-- KPI -->
+<section>
+  <div class="kpi-bar">
+    <div class="kpi-item">
+      <div class="kpi-label">金领冠官旗整体转正率</div>
+      <div class="kpi-value">7.21%</div>
+      <div class="kpi-change">4月基准</div>
+    </div>
+    <div class="kpi-item success">
+      <div class="kpi-label">最高转正率品线</div>
+      <div class="kpi-value">15.00%</div>
+      <div class="kpi-change">菁护</div>
+    </div>
+    <div class="kpi-item warning">
+      <div class="kpi-label">最低转正率品线</div>
+      <div class="kpi-value">3.93%</div>
+      <div class="kpi-change">塞纳牧</div>
+    </div>
+    <div class="kpi-item">
+      <div class="kpi-label">高转低转差距</div>
+      <div class="kpi-value">11.07pp</div>
+      <div class="kpi-change">菁护 vs 塞纳牧</div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 1: Data Table -->
+<section>
+  <div class="section-header">
+    <h2 class="section-title">一、双时段数据总览</h2>
+  </div>
+  <div class="metric-def">
+    <strong>指标定义：</strong>
+    <strong>小罐购买人数</strong> = 当月购买该品线小罐的用户数（限新客购买，作为正装新客钩子）；
+    <strong>小转正人数</strong> = 当月购买小罐且当月购买正装的用户数；
+    <strong>转正率</strong> = 小转正人数 / 小罐购买人数；
+    <strong>近7天数据</strong> = 5月4日至5月10日的累计进度，5月尚未结束，后续会继续转正，仅作当前进度参考，不与4月做直接对比
+  </div>
+  <p class="section-desc">按4月小罐体量降序排列 | 高亮：绿色=高效品线 | 红色=低效品线 | 蓝色=店铺整体</p>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>维度</th>
+            <th>4月小罐</th>
+            <th>4月转正</th>
+            <th>4月转正率</th>
+            <th>近7天小罐</th>
+            <th>近7天转正</th>
+            <th>近7天转正率</th>
+            <th>7天/4月小罐</th>
+          </tr>
+        </thead>
+        <tbody id="dataTable"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Section 2: Charts -->
+<section>
+  <div class="section-header">
+    <h2 class="section-title">二、数据可视化</h2>
+  </div>
+  <div class="metric-def">
+    <strong>图表说明：</strong>
+    <strong>散点图</strong>横轴=小罐体量（用户吸引力），纵轴=转正率（转化效率），气泡越大=体量越大，绿色=高效、橙色=中等、红色=低效；
+    <strong>柱状图</strong>数值直接标注在柱顶；
+    <strong>综合得分</strong> = 体量标准化得分×40% + 效率标准化得分×60%
+  </div>
+  <div class="chart-grid">
+    <div class="chart-card full">
+      <div class="chart-title">品线体量 vs 转正率散点图（气泡大小=小罐体量）</div>
+      <canvas id="scatterChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">4月小罐体量TOP7</div>
+      <canvas id="barChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">4月转正率排名</div>
+      <canvas id="rateChart"></canvas>
+    </div>
+    <div class="chart-card full">
+      <div class="chart-title">综合价值排名（效率权重60%）</div>
+      <canvas id="scoreChart"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- Section 3: Matrix -->
+<section>
+  <div class="section-header">
+    <h2 class="section-title">三、拉新效率矩阵</h2>
+  </div>
+  <div class="metric-def">
+    <strong>矩阵定义：</strong>
+    <strong>明星</strong> = 小罐体量≥均值(4,421)且转正率≥均值(7.41%)，加大投入放大优势；
+    <strong>问题</strong> = 体量≥均值但转正率&lt;均值，核心矛盾需决策；
+    <strong>潜力</strong> = 体量&lt;均值但转正率≥均值，值得扩量测试；
+    <strong>边缘</strong> = 体量&lt;均值且转正率&lt;均值，资源让渡或淘汰
+  </div>
+  <div class="matrix-grid">
+    <div class="matrix-card star">
+      <div class="matrix-title">明星品线：高体量 + 高效率 → 加大投入</div>
+      <div id="matrixStar"></div>
+    </div>
+    <div class="matrix-card problem">
+      <div class="matrix-title">问题品线：高体量 + 低效率 → 核心矛盾</div>
+      <div id="matrixProblem"></div>
+    </div>
+    <div class="matrix-card potential">
+      <div class="matrix-title">潜力品线：低体量 + 高效率 → 扩量测试</div>
+      <div id="matrixPotential"></div>
+    </div>
+    <div class="matrix-card edge">
+      <div class="matrix-title">边缘品线：低体量 + 低效率 → 资源让渡</div>
+      <div id="matrixEdge"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 4: Senna -->
+<section>
+  <div class="section-header">
+    <h2 class="section-title">四、塞纳牧专项：卖得好但转正差，如何平衡？</h2>
+  </div>
+  <div class="metric-def">
+    <strong>分析逻辑：</strong>
+    小罐是限新客钩子，核心目标是拉正装新客。塞纳牧小罐卖得好（用户自然喜欢）≠ 值得继续大力投入，需评估"吸引力"与"效率"的综合价值。假设分析展示不同转正率目标下的增量空间。
+  </div>
+  <div class="senna-box">
+    <h3>核心矛盾：吸引力第3（18.0%小罐） × 效率第14（3.93%转正率）</h3>
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 16px 0;">
+      <div class="card" style="margin:0;">
+        <div style="font-size: 12px; color: var(--gray);">4月小罐</div>
+        <div style="font-size: 28px; font-weight: 700; color: var(--blue);">11,157</div>
+        <div style="font-size: 12px;">系列第3（18.0%）</div>
+      </div>
+      <div class="card" style="margin:0;">
+        <div style="font-size: 12px; color: var(--gray);">4月转正</div>
+        <div style="font-size: 28px; font-weight: 700; color: var(--red);">439</div>
+        <div style="font-size: 12px;">系列第4（9.6%）</div>
+      </div>
+      <div class="card" style="margin:0;">
+        <div style="font-size: 12px; color: var(--gray);">4月转正率</div>
+        <div style="font-size: 28px; font-weight: 700; color: var(--red);">3.93%</div>
+        <div style="font-size: 12px;">倒数第1</div>
+      </div>
+    </div>
+    <div class="senna-alert">
+      警示：近7天小罐进度42.2%，但转正仅30.1%，转正率进一步下滑至2.80%
+    </div>
+    <div style="margin-top: 16px;">
+      <div style="font-weight: 700; margin-bottom: 8px;">假设分析：塞纳牧转正率提升的空间</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>目标水平</th><th>目标率</th><th>预期转正</th><th>增量转正</th><th>增幅</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="td-left">系列均值</td><td class="rate-mid">7.41%</td><td class="td-num">826</td><td class="rate-high">+387</td><td class="rate-high">+88%</td></tr>
+            <tr><td class="td-left">整体水平</td><td class="rate-mid">7.21%</td><td class="td-num">804</td><td class="rate-high">+365</td><td class="rate-high">+83%</td></tr>
+            <tr><td class="td-left">铂萃水平</td><td class="rate-mid">7.57%</td><td class="td-num">844</td><td class="rate-high">+405</td><td class="rate-high">+92%</td></tr>
+            <tr class="highlight"><td class="td-left">育护水平</td><td class="rate-high">10.00%</td><td class="td-num">1,115</td><td class="rate-high">+676</td><td class="rate-high">+154%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Section 5: Strategy -->
+<section>
+  <div class="section-header">
+    <h2 class="section-title">五、投入-效率平衡决策框架</h2>
+  </div>
+  <div class="metric-def">
+    <strong>策略逻辑：</strong>
+    不同品线承担不同角色，引流品线靠量摊薄成本，利润品线靠高转化产出正装新客，稳定品线维持当前平衡，淘汰品线资源让渡。
+    <strong>核心原则：</strong>小罐的核心定位是正装新客的钩子，不是独立销售目标，综合价值 = 用户吸引力 × 转化效率。
+  </div>
+  <div class="card">
+    <div style="font-size: 15px; font-weight: 700; margin-bottom: 16px; color: var(--blue);">
+      推荐：差异化小罐策略（不同品线承担不同角色）
+    </div>
+    <div class="table-wrap">
+      <table class="strategy-table">
+        <thead>
+          <tr><th>角色</th><th>品线</th><th>逻辑</th><th>动作</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="role-tag role-flow">引流品线</span></td>
+            <td><strong>珍护、塞纳牧、悠滋小羊</strong></td>
+            <td>用户自然喜欢，靠量摊薄获客成本</td>
+            <td>保持大供给，重点优化转化链路</td>
+          </tr>
+          <tr>
+            <td><span class="role-tag role-profit">利润品线</span></td>
+            <td><strong>菁护、铂金、榛高、紫金</strong></td>
+            <td>转正率均&gt;12%，模型优秀</td>
+            <td>加大小罐配额至15-20%（当前2倍）</td>
+          </tr>
+          <tr>
+            <td><span class="role-tag role-stable">稳定品线</span></td>
+            <td>育护、铂萃</td>
+            <td>体量与效率平衡好</td>
+            <td>维持当前策略</td>
+          </tr>
+          <tr>
+            <td><span class="role-tag role-watch">观察品线</span></td>
+            <td>源初、身体赢家、睿护</td>
+            <td>体量小，待验证</td>
+            <td>小量测试</td>
+          </tr>
+          <tr>
+            <td><span class="role-tag role-cut">淘汰品线</span></td>
+            <td>菁赐、菁蕴</td>
+            <td>体量小且效率低</td>
+            <td>资源逐步让渡给菁护/铂金</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Section 6: Actions -->
+<section>
+  <div class="section-header">
+    <h2 class="section-title">六、具体行动建议</h2>
+  </div>
+  <div class="metric-def">
+    <strong>优先级定义：</strong>
+    <strong>P0</strong> = 紧急，2周内必须行动；<strong>P1</strong> = 重要，1个月内启动；<strong>P2</strong> = 观察，择机处理。
+    决策依据：综合价值得分、近7天效率趋势、增量空间测算。
+  </div>
+  <div class="action-list" id="actionList"></div>
+</section>
+
+</div>
+
+<footer>
+  <div class="container">
+    金领冠官旗 - 老店分系列分析报告 | 数据截止：2026年4月 + 近7天（5.4-5.10）进度
+  </div>
+</footer>
+
+<script>
+// Register datalabels plugin
+Chart.register(ChartDataLabels);
+
+// Data
+const seriesData = [
+  {name: "源初", xg4: 925, zz4: 76, xg7: 283, zz7: 11, rate4: 0.0822, rate7: 0.0389},
+  {name: "身体赢家", xg4: 337, zz4: 23, xg7: 91, zz7: 4, rate4: 0.0682, rate7: 0.0440},
+  {name: "菁蕴", xg4: 464, zz4: 21, xg7: 162, zz7: 9, rate4: 0.0453, rate7: 0.0556},
+  {name: "悠滋小羊", xg4: 6336, zz4: 272, xg7: 2375, zz7: 68, rate4: 0.0429, rate7: 0.0286},
+  {name: "菁赐", xg4: 426, zz4: 20, xg7: 76, zz7: 9, rate4: 0.0469, rate7: 0.1184},
+  {name: "铂萃", xg4: 6265, zz4: 474, xg7: 2317, zz7: 94, rate4: 0.0757, rate7: 0.0406},
+  {name: "塞纳牧", xg4: 11157, zz4: 439, xg7: 4709, zz7: 132, rate4: 0.0393, rate7: 0.0280},
+  {name: "珍护", xg4: 16899, zz4: 1126, xg7: 5005, zz7: 209, rate4: 0.0666, rate7: 0.0418},
+  {name: "睿护", xg4: 1009, zz4: 57, xg7: 469, zz7: 16, rate4: 0.0565, rate7: 0.0341},
+  {name: "菁护", xg4: 3300, zz4: 495, xg7: 817, zz7: 83, rate4: 0.1500, rate7: 0.1016},
+  {name: "育护", xg4: 12146, zz4: 1215, xg7: 3157, zz7: 180, rate4: 0.1000, rate7: 0.0570},
+  {name: "紫金", xg4: 760, zz4: 95, xg7: 239, zz7: 10, rate4: 0.1250, rate7: 0.0418},
+  {name: "铂金", xg4: 1528, zz4: 227, xg7: 379, zz7: 52, rate4: 0.1486, rate7: 0.1372},
+  {name: "榛高", xg4: 343, zz4: 46, xg7: 204, zz7: 21, rate4: 0.1341, rate7: 0.1029},
+];
+
+// 店铺整体数据
+const overallData = {
+  name: "金领冠官旗整体",
+  xg4: 58796,
+  zz4: 4240,
+  rate4: 0.0721,
+  xg7: 19392,
+  zz7: 821,
+  rate7: 0.0423
+};
+
+const sumXg4 = seriesData.reduce((s, d) => s + d.xg4, 0);
+const sumZz4 = seriesData.reduce((s, d) => s + d.zz4, 0);
+const avgRate = sumZz4 / sumXg4;
+const avgXg = sumXg4 / seriesData.length;
+const maxXg = Math.max(...seriesData.map(d => d.xg4));
+const maxRate = Math.max(...seriesData.map(d => d.rate4));
+
+const gRate4 = 0.0721;
+
+// Sorted by xg4 desc
+const sortedByXg = [...seriesData].sort((a, b) => b.xg4 - a.xg4);
+
+// Fill table
+const tbody = document.getElementById('dataTable');
+
+// 先添加店铺整体行
+const trOverall = document.createElement('tr');
+trOverall.classList.add('overall');
+trOverall.innerHTML = `
+  <td class="td-left"><strong>${overallData.name}</strong></td>
+  <td class="td-num"><strong>${overallData.xg4.toLocaleString()}</strong></td>
+  <td class="td-num"><strong>${overallData.zz4.toLocaleString()}</strong></td>
+  <td><strong>${(overallData.rate4 * 100).toFixed(2)}%</strong></td>
+  <td class="td-num"><strong>${overallData.xg7.toLocaleString()}</strong></td>
+  <td class="td-num"><strong>${overallData.zz7.toLocaleString()}</strong></td>
+  <td><strong>${(overallData.rate7 * 100).toFixed(2)}%</strong></td>
+  <td><strong>${(overallData.xg7 / overallData.xg4 * 100).toFixed(2)}%</strong></td>
+`;
+tbody.appendChild(trOverall);
+
+// 空行分隔
+const trEmpty = document.createElement('tr');
+trEmpty.innerHTML = `<td colspan="8" style="height: 8px; border: none;"></td>`;
+tbody.appendChild(trEmpty);
+
+// 品线数据
+sortedByXg.forEach(d => {
+  const ratio = d.xg7 / d.xg4;
+  let rateClass = 'rate-mid';
+  if (d.rate4 >= 0.10) rateClass = 'rate-high';
+  if (d.rate4 <= 0.05) rateClass = 'rate-low';
+
+  const tr = document.createElement('tr');
+  if (d.name === '塞纳牧') tr.classList.add('danger');
+  if (d.name === '菁护' || d.name === '铂金' || d.name === '育护') tr.classList.add('highlight');
+
+  tr.innerHTML = `
+    <td class="td-left"><strong>${d.name}</strong></td>
+    <td class="td-num">${d.xg4.toLocaleString()}</td>
+    <td class="td-num">${d.zz4.toLocaleString()}</td>
+    <td class="${rateClass}">${(d.rate4 * 100).toFixed(2)}%</td>
+    <td class="td-num">${d.xg7.toLocaleString()}</td>
+    <td class="td-num">${d.zz7.toLocaleString()}</td>
+    <td>${(d.rate7 * 100).toFixed(2)}%</td>
+    <td>${(ratio * 100).toFixed(2)}%</td>
+  `;
+  tbody.appendChild(tr);
+});
+
+// Totals
+const trTotal = document.createElement('tr');
+trTotal.innerHTML = `
+  <td class="td-left"><strong>分系列合计</strong></td>
+  <td class="td-num"><strong>${sumXg4.toLocaleString()}</strong></td>
+  <td class="td-num"><strong>${sumZz4.toLocaleString()}</strong></td>
+  <td><strong>${(avgRate * 100).toFixed(2)}%</strong></td>
+  <td class="td-num"><strong>${seriesData.reduce((s, d) => s + d.xg7, 0).toLocaleString()}</strong></td>
+  <td class="td-num"><strong>${seriesData.reduce((s, d) => s + d.zz7, 0).toLocaleString()}</strong></td>
+  <td><strong>${(seriesData.reduce((s, d) => s + d.zz7, 0) / seriesData.reduce((s, d) => s + d.xg7, 0) * 100).toFixed(2)}%</strong></td>
+  <td></td>
+`;
+tbody.appendChild(trTotal);
+
+// Matrix
+function fillMatrix(id, items) {
+  const el = document.getElementById(id);
+  items.forEach(name => {
+    const span = document.createElement('span');
+    span.className = 'matrix-item';
+    span.textContent = name;
+    el.appendChild(span);
+  });
+}
+const star = seriesData.filter(d => d.xg4 >= avgXg && d.rate4 >= avgRate).map(d => d.name);
+const problem = seriesData.filter(d => d.xg4 >= avgXg && d.rate4 < avgRate).map(d => d.name);
+const potential = seriesData.filter(d => d.xg4 < avgXg && d.rate4 >= avgRate).map(d => d.name);
+const edge = seriesData.filter(d => d.xg4 < avgXg && d.rate4 < avgRate).map(d => d.name);
+fillMatrix('matrixStar', star);
+fillMatrix('matrixProblem', problem);
+fillMatrix('matrixPotential', potential);
+fillMatrix('matrixEdge', edge);
+
+// Composite score
+const scored = seriesData.map(d => {
+  const xs = d.xg4 / maxXg;
+  const rs = d.rate4 / maxRate;
+  return {...d, score: xs * 0.4 + rs * 0.6};
+}).sort((a, b) => b.score - a.score);
+
+// Action list
+const actions = [
+  {p: 'P0', store: '塞纳牧', problem: '转正率3.93%倒数第1，近7天进一步下滑至2.80%', suggest: '1周内完成诊断：拆解小罐用户画像vs正装用户画像差异。画像差异大=用户不匹配→缩减配额；画像接近=链路问题→优化跟进机制', cls: 'p0'},
+  {p: 'P1', store: '菁护/铂金/榛高/紫金', problem: '合计仅占小罐9.6%，但转正率均>12%', suggest: '扩量测试：配额提升至15-20%，观察扩量后转正率是否保持稳定', cls: 'p1'},
+  {p: 'P1', store: '珍护', problem: '体量最大（27.3%），转正率6.66%中等', suggest: '守住+微优化：对标育护（10%），差距3.34pp=564人潜在增量。每提升0.5pp=84人', cls: 'p1'},
+  {p: 'P2', store: '悠滋小羊', problem: '系列转正率4.29%，整体店铺仅2.59%', suggest: '确认口径一致性后，优先级低于塞纳牧', cls: 'p2'},
+  {p: 'P2', store: '菁赐/菁蕴', problem: '体量<500且效率<5%', suggest: '逐步将配额转移至菁护/铂金', cls: 'p2'},
+];
+
+const actionList = document.getElementById('actionList');
+actions.forEach(a => {
+  const div = document.createElement('div');
+  div.className = `action-card ${a.cls}`;
+  div.innerHTML = `
+    <div class="action-priority">${a.p}</div>
+    <div class="action-store">${a.store}</div>
+    <div class="action-problem">${a.problem}</div>
+    <div class="action-suggest">${a.suggest}</div>
+  `;
+  actionList.appendChild(div);
+});
+
+function getColor(name) {
+  if (['菁护','铂金','榛高','紫金'].includes(name)) return '#27AE60';
+  if (['育护','铂萃'].includes(name)) return '#E67E22';
+  if (['塞纳牧','悠滋小羊'].includes(name)) return '#C0392B';
+  return '#7F8C8D';
+}
+
+// Common datalabels config
+const dataLabelConfig = {
+  display: true,
+  color: '#2C3E50',
+  font: { size: 11, weight: 'bold' },
+  anchor: 'end',
+  align: 'top',
+  offset: 4,
+  formatter: function(value) {
+    return value;
+  }
+};
+
+const dataLabelConfigPercent = {
+  display: true,
+  color: '#2C3E50',
+  font: { size: 11, weight: 'bold' },
+  anchor: 'end',
+  align: 'top',
+  offset: 4,
+  formatter: function(value) {
+    return value + '%';
+  }
+};
+
+// Bar chart - xg4 top 7
+new Chart(document.getElementById('barChart'), {
+  type: 'bar',
+  data: {
+    labels: sortedByXg.slice(0, 7).map(d => d.name),
+    datasets: [{
+      label: '4月小罐人数',
+      data: sortedByXg.slice(0, 7).map(d => d.xg4),
+      backgroundColor: sortedByXg.slice(0, 7).map(d => getColor(d.name)),
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      datalabels: {
+        display: true,
+        color: '#2C3E50',
+        font: { size: 11, weight: 'bold' },
+        anchor: 'end',
+        align: 'top',
+        offset: 4,
+        formatter: function(value) {
+          return value.toLocaleString();
+        }
+      }
+    },
+    scales: { y: { beginAtZero: true, grid: { color: '#ECF0F1' } }, x: { grid: { display: false } } }
+  }
+});
+
+// Rate chart
+const sortedByRate = [...seriesData].sort((a, b) => b.rate4 - a.rate4);
+new Chart(document.getElementById('rateChart'), {
+  type: 'bar',
+  data: {
+    labels: sortedByRate.map(d => d.name),
+    datasets: [{
+      label: '4月转正率',
+      data: sortedByRate.map(d => parseFloat((d.rate4 * 100).toFixed(2))),
+      backgroundColor: sortedByRate.map(d => getColor(d.name)),
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true,
+    indexAxis: 'y',
+    plugins: {
+      legend: { display: false },
+      datalabels: {
+        display: true,
+        color: '#2C3E50',
+        font: { size: 11, weight: 'bold' },
+        anchor: 'end',
+        align: 'right',
+        offset: 4,
+        formatter: function(value) {
+          return value + '%';
+        }
+      }
+    },
+    scales: { x: { beginAtZero: true, grid: { color: '#ECF0F1' } }, y: { grid: { display: false } } }
+  }
+});
+
+// Scatter chart
+new Chart(document.getElementById('scatterChart'), {
+  type: 'bubble',
+  data: {
+    datasets: [{
+      label: '品线',
+      data: seriesData.map(d => ({x: d.xg4, y: parseFloat((d.rate4 * 100).toFixed(2)), r: Math.sqrt(d.xg4) / 8, name: d.name})),
+      backgroundColor: seriesData.map(d => getColor(d.name) + 'CC'),
+      borderColor: seriesData.map(d => getColor(d.name)),
+      borderWidth: 2,
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      datalabels: {
+        display: true,
+        color: '#2C3E50',
+        font: { size: 11, weight: 'bold' },
+        anchor: 'center',
+        align: 'center',
+        formatter: function(value) {
+          return value.name;
+        }
+      },
+      tooltip: {
+        callbacks: {
+          label: (ctx) => `${ctx.raw.name}: 小罐${ctx.raw.x.toLocaleString()}, 转正率${ctx.raw.y}%`
+        }
+      }
+    },
+    scales: {
+      x: { title: { display: true, text: '4月小罐人数', font: { weight: 'bold' } }, grid: { color: '#ECF0F1' } },
+      y: { title: { display: true, text: '4月转正率 (%)', font: { weight: 'bold' } }, grid: { color: '#ECF0F1' } }
+    }
+  }
+});
+
+// Score chart
+new Chart(document.getElementById('scoreChart'), {
+  type: 'bar',
+  data: {
+    labels: scored.map(d => d.name),
+    datasets: [{
+      label: '综合得分',
+      data: scored.map(d => parseFloat((d.score * 100).toFixed(1))),
+      backgroundColor: scored.map(d => getColor(d.name)),
+      borderRadius: 6,
+    }]
+  },
+  options: {
+    responsive: true,
+    indexAxis: 'y',
+    plugins: {
+      legend: { display: false },
+      datalabels: {
+        display: true,
+        color: '#2C3E50',
+        font: { size: 11, weight: 'bold' },
+        anchor: 'end',
+        align: 'right',
+        offset: 4,
+        formatter: function(value) {
+          return value;
+        }
+      }
+    },
+    scales: { x: { beginAtZero: true, max: 100, grid: { color: '#ECF0F1' } }, y: { grid: { display: false } } }
+  }
+});
+</script>
+
+</body>
+</html>
